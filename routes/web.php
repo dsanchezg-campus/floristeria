@@ -131,3 +131,11 @@ Route::get('/nivel2/flores/eliminar/{id}', function ($id) {
     DB::table('flores')->where('id', $id)->delete();
     return response()->json(['Flor eliminada exitosamente']);
 });
+
+/*
+|--------------------------------------------------------------------------
+| NIVEL 3: Eloquent ORM
+|--------------------------------------------------------------------------
+/*
+ * Nivel 3: Consultas básicas
+ */
