@@ -7,6 +7,10 @@ Route::get('/', function () {
 });
 
 /*
+|--------------------------------------------------------------------------
+| NIVEL 1: SQL DIRECTO
+|--------------------------------------------------------------------------
+/*
  * Nivel 1: Consultas básicas
  */
 Route::get('/nivel1/flores', function () {
@@ -58,4 +62,24 @@ Route::get('/nivel1/flores/actualizar-precio/{id}/{precio}', function ($id, $pre
 Route::get('/nivel1/flores/eliminar/{id}', function ($id) {
     DB::delete('DELETE FROM flores WHERE id = ?', [$id]);
     return response()->json(['Flor eliminada exitosamente']);
+});
+
+/*
+|--------------------------------------------------------------------------
+| NIVEL 2: QUERY BUILDER
+|--------------------------------------------------------------------------
+/*
+ * Nivel 1: Consultas básicas
+ */
+Route::get('/nivel2/flores', function () {
+    return response()->json(DB::table('flores')->get());
+});
+Route::get('/nivel2/flores/{id}', function ($id) {
+    return response()->json(DB::table('flores')->where('id', $id)->first());
+})->whereNumber('id');
+Route::get('/nivel2/flores/filtro/{texto}', function ($texto) {
+    return response()->json(DB::table('flores')->where('nombre', 'like', "%{$texto}%")
+        ->orWhere('color', 'like', "%{$texto}%")
+        ->orWhere('temporada', 'like', "%{$texto}%")
+        ->get());
 });
