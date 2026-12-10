@@ -69,7 +69,7 @@ Route::get('/nivel1/flores/eliminar/{id}', function ($id) {
 | NIVEL 2: QUERY BUILDER
 |--------------------------------------------------------------------------
 /*
- * Nivel 1: Consultas básicas
+ * Nivel 2: Consultas básicas
  */
 Route::get('/nivel2/flores', function () {
     return response()->json(DB::table('flores')->get());
@@ -77,7 +77,25 @@ Route::get('/nivel2/flores', function () {
 Route::get('/nivel2/flores/{id}', function ($id) {
     return response()->json(DB::table('flores')->where('id', $id)->first());
 })->whereNumber('id');
-Route::get('/nivel2/flores/filtro/{texto}', function ($texto) {
+Route::get('/nivel2/flores/filtro/{valor}', function ($valor) {
+    return response()->json(DB::table('flores')->where('precio', $precio)
+    ->orWhere('stock', $valor)
+    ->orderBy('precio', 'desc')->get());
+});
+
+/*
+ * Nivel 2: consultas avanzadas
+ */
+Route::get('/nivel2/flores/stats', function () {
+    return response()->json([
+        'total' => DB::table('flores')->count(),
+        'stock_total' => DB::table('flores')->sum('stock'),
+        'precio_promedio' => round(DB::table('flores')->avg('precio'), 2),
+        'max_precio' => DB::table('flores')->max('precio'),
+        'min_precio' => DB::table('flores')->min('precio'),
+    ]);
+});
+Route::get('/nivel2/flores/buscar/{texto}', function ($texto) {
     return response()->json(DB::table('flores')->where('nombre', 'like', "%{$texto}%")
         ->orWhere('color', 'like', "%{$texto}%")
         ->orWhere('temporada', 'like', "%{$texto}%")
