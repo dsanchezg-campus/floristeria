@@ -101,3 +101,33 @@ Route::get('/nivel2/flores/buscar/{texto}', function ($texto) {
         ->orWhere('temporada', 'like', "%{$texto}%")
         ->get());
 });
+
+/*
+ * Nivel 2: Modificaciones
+ */
+Route::get('/nivel2/flores/insertar', function () {
+    $data = [
+        'nombre' => 'Hortensia',
+        'color' => 'Azul',
+        'temporada' => 'Verano',
+        'precio' => 14.50,
+        'stock' => 40,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ];
+
+    DB::table('flores')->insert($data);
+    return response()->json(['Flor creada exitosamente']);
+});
+Route::get('/nivel2/flores/actualizar-stock/{id}/{stock}', function ($id, $stock) {
+    DB::table('flores')->where('id', $id)->update(['stock' => $stock, 'updated_at' => now()]);
+    return response()->json(['Flor actualizada exitosamente']);
+});
+Route::get('/nivel2/flores/actualizar-precio/{id}/{precio}', function ($id, $precio) {
+    DB::table('flores')->where('id', $id)->update(['precio' => $precio, 'updated_at' => now()]);
+    return response()->json(['Flor actualizada exitosamente']);
+});
+Route::get('/nivel2/flores/eliminar/{id}', function ($id) {
+    DB::table('flores')->where('id', $id)->delete();
+    return response()->json(['Flor eliminada exitosamente']);
+});
