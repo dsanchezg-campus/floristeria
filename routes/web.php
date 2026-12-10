@@ -28,3 +28,34 @@ Route::get('/nivel1/flores/baratos/{precio}', function ($precio) {
 Route::get('/nivel1/flores/stats', function () {
     return response()->json(DB::select('SELECT COUNT(*) as total, SUM(stock) as stock_total, ROUND(AVG(precio), 2) as precio_promedio FROM flores'));
 });
+
+/*
+ * Nivel 1: Modificaciones
+ */
+Route::get('/nivel1/flores/insertar', function () {
+    $data = [
+        'nombre' => 'Lavanda',
+        'color' => 'Violeta',
+        'temporada' => 'Verano',
+        'precio' => 6.50,
+        'stock' => 90,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ];
+
+    DB::insert('INSERT INTO flores (nombre, color, temporada, precio, stock, created_at, updated_at) VALUES (:nombre, :color, :temporada, :precio, :stock, :created_at, :updated_at)', $data);
+
+    return response()->json(['Flor creada exitosamente']);
+});
+Route::get('/nivel1/flores/actualizar-stock/{id}/{stock}', function ($id, $stock) {
+    DB::update('UPDATE flores SET stock = ? WHERE id = ?', [$stock, $id]);
+    return response()->json(['Flor actualizada exitosamente']);
+});
+Route::get('/nivel1/flores/actualizar-precio/{id}/{precio}', function ($id, $precio) {
+    DB::update('UPDATE flores SET precio = ? AND updated_at = ? WHERE id = ?', [$precio, now(), $id]);
+    return response()->json(['Flor actualizada exitosamente']);
+});
+Route::get('/nivel1/flores/eliminar/{id}', function ($id) {
+    DB::delete('DELETE FROM flores WHERE id = ?', [$id]);
+    return response()->json(['Flor eliminada exitosamente']);
+});
