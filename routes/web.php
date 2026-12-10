@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\DB;
 use App\Models\Flor;
 
 Route::get('/', function () {
@@ -13,6 +14,10 @@ Route::get('/', function () {
 |--------------------------------------------------------------------------
 /*
  * Nivel 1: Consultas básicas
+ */
+
+/**
+ * Rutas para consultar todas las flores, una flor por ID y filtrar flores por texto en nombre, color o temporada.
  */
 Route::get('/nivel1/flores', function () {
     return response()->json(DB::select('SELECT * FROM flores'));
@@ -27,15 +32,23 @@ Route::get('/nivel1/flores/filtro/{texto}', function ($texto) {
 /*
  * Nivel 1: Consultas con filtros
  */
+
+/**
+ * Rutas para consultar flores con precio menor o igual a un valor dado y obtener estadísticas de las flores (flores, existencias, precios: máximo, mínimo, promedio).
+ */
 Route::get('/nivel1/flores/baratos/{precio}', function ($precio) {
     return response()->json(DB::select('SELECT * FROM flores WHERE precio <= ? ORDER BY precio ASC', [$precio]));
 });
 Route::get('/nivel1/flores/stats', function () {
-    return response()->json(DB::select('SELECT COUNT(*) as total, SUM(stock) as stock_total, ROUND(AVG(precio), 2) as precio_promedio FROM flores'));
+    return response()->json(DB::select('SELECT COUNT(*) as total, SUM(stock) as stock_total, ROUND(AVG(precio), 2) as precio_promedio, MAX(precio) as max_precio, MIN(precio) as min_precio FROM flores'));
 });
 
 /*
  * Nivel 1: Modificaciones
+ */
+
+/**
+ * Rutas para insertar flor, actualizar stock, actualizar precio y eliminar flor según su ID.
  */
 Route::get('/nivel1/flores/insertar', function () {
     $data = [
@@ -57,7 +70,7 @@ Route::get('/nivel1/flores/actualizar-stock/{id}/{stock}', function ($id, $stock
     return response()->json(['Flor actualizada exitosamente']);
 });
 Route::get('/nivel1/flores/actualizar-precio/{id}/{precio}', function ($id, $precio) {
-    DB::update('UPDATE flores SET precio = ? AND updated_at = ? WHERE id = ?', [$precio, now(), $id]);
+    DB::update('UPDATE flores SET precio = ?, updated_at = ? WHERE id = ?', [$precio, now(), $id]);
     return response()->json(['Flor actualizada exitosamente']);
 });
 Route::get('/nivel1/flores/eliminar/{id}', function ($id) {
@@ -69,8 +82,14 @@ Route::get('/nivel1/flores/eliminar/{id}', function ($id) {
 |--------------------------------------------------------------------------
 | NIVEL 2: QUERY BUILDER
 |--------------------------------------------------------------------------
+*/
+
 /*
  * Nivel 2: Consultas básicas
+ */
+
+/**
+ * Rutas para consultar todas las flores, una flor por ID y filtrar flores por precio o stock.
  */
 Route::get('/nivel2/flores', function () {
     return response()->json(DB::table('flores')->get());
@@ -79,13 +98,17 @@ Route::get('/nivel2/flores/{id}', function ($id) {
     return response()->json(DB::table('flores')->where('id', $id)->first());
 })->whereNumber('id');
 Route::get('/nivel2/flores/filtro/{valor}', function ($valor) {
-    return response()->json(DB::table('flores')->where('precio', $precio)
+    return response()->json(DB::table('flores')->where('precio', $valor)
     ->orWhere('stock', $valor)
     ->orderBy('precio', 'desc')->get());
 });
 
 /*
  * Nivel 2: consultas avanzadas
+ */
+
+/**
+ * Rutas para obtener estadísticas de las flores (flores, existencias, precios: máximo, mínimo, promedio) y buscar por texto segun nombre, color o temporada.
  */
 Route::get('/nivel2/flores/stats', function () {
     return response()->json([
@@ -105,6 +128,10 @@ Route::get('/nivel2/flores/buscar/{texto}', function ($texto) {
 
 /*
  * Nivel 2: Modificaciones
+ */
+
+/**
+ * Rutas para insertar flor, actualizar stock según su ID, actualizar precio según su ID y eliminar flor según su ID.
  */
 Route::get('/nivel2/flores/insertar', function () {
     $data = [
@@ -138,6 +165,15 @@ Route::get('/nivel2/flores/eliminar/{id}', function ($id) {
 | NIVEL 3: Eloquent ORM
 |--------------------------------------------------------------------------
 */
+
+/**
+ * a) Ruta para consultar todas las flores.
+ * b) Ruta para consultar una flor por ID.
+ * c) Ruta para filtrar flores por texto en nombre, color o temporada.
+ * d) Ruta para insertar una nueva flor.
+ * e) Rutas para actualizar stock y precio de una flor según su ID.
+ * f) Ruta para eliminar una flor según su ID.
+ */
 
 // a)
 Route::get('/nivel3/flores', function () {
