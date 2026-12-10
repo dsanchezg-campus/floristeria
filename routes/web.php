@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Models\Flor;
 
 Route::get('/', function () {
     return view('welcome');
@@ -136,6 +137,62 @@ Route::get('/nivel2/flores/eliminar/{id}', function ($id) {
 |--------------------------------------------------------------------------
 | NIVEL 3: Eloquent ORM
 |--------------------------------------------------------------------------
-/*
- * Nivel 3: Consultas básicas
- */
+*/
+
+// a)
+Route::get('/nivel3/flores', function () {
+    return response()->json(Flor::all());
+});
+
+// b)
+Route::get('/nivel3/flores/{id}', function ($id) {
+    return response()->json(Flor::findOrFail($id));
+})->whereNumber('id');
+
+// c)
+Route::get('/nivel3/flores/filtro/{valor}', function ($valor) {
+    $flores = Flor::where('nombre', 'LIKE', "%{$valor}%")
+        ->orWhere('color', 'LIKE', "%{$valor}%")
+        ->orWhere('temporada', 'LIKE', "%{$valor}%")
+        ->get();
+
+    return response()->json($flores);
+});
+
+// d)
+Route::get('/nivel3/flores/insertar', function () {
+    $data = [
+        'nombre' => 'Camelia',
+        'color' => 'Blanco',
+        'temporada' => 'Invierno',
+        'precio' => 11.75,
+        'stock' => 55,
+    ];
+
+    Flor::create($data);
+    return response()->json(['Flor creada exitosamente']);
+});
+
+// e)
+Route::get('/nivel3/flores/actualizar-stock/{id}/{stock}', function ($id, $stock) {
+    $flor = Flor::findOrFail($id);
+    $flor->stock = $stock;
+    $flor->save(); // Requiere 'stock' en $fillable
+
+    return response()->json(['mensaje' => 'Stock actualizado', 'flor' => $flor]);
+});
+Route::get('/nivel3/flores/actualizar-precio/{id}/{precio}', function ($id, $precio) {
+    $flor = Flor::findOrFail($id);
+    $flor->precio = $precio;
+    $flor->save(); // Requiere 'precio' en $fillable
+
+    return response()->json(['mensaje' => 'Precio actualizado', 'flor' => $flor]);
+});
+
+// f)
+Route::get('/nivel3/flores/eliminar/{id}', function ($id) {
+    $flor = Flor::findOrFail($id);
+    $flor->delete();
+
+    return response()->json(['mensaje' => 'Flor eliminada', 'flor' => $flor]);
+});
