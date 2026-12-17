@@ -14,7 +14,9 @@ Route::get('/', function () {
 |--------------------------------------------------------------------------
 */
 
-Route::resource('flores', FlorController::class);
+Route::resource('flores', FlorController::class)->parameters([
+    'flores' => 'flor',
+]);
 
 /*
 |--------------------------------------------------------------------------

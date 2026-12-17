@@ -47,4 +47,14 @@ class Flor extends Model
      */
     protected $primaryKey = 'id';
 
+    /**
+     * Determine if the flower is available.
+     *
+     * @return bool
+     */
+    public function disponible(): bool
+    {
+    return $this->stock > 0;
+    }
+
 }

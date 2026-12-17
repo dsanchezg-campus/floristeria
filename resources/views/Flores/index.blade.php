@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('titulo', 'Bebidas')
+@section('titulo', 'Flores')
 
 @section('contenido')
     <h1>Flores</h1>
