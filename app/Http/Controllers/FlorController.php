@@ -29,7 +29,16 @@ class FlorController extends Controller
      */
     public function store(Request $request)
     {
-        $datos = $request->validate($this->reglas());
+        $datos = $request->validate($this->reglas(), [
+            'nombre.required' => 'El nombre es obligatorio',
+            'color.required' => 'El color es obligatorio',
+            'temporada.required' => 'La temporada es obligatoria',
+            'temporada.in' => 'La temporada debe ser primavera, verano, otoño o invierno',
+            'precio.required' => 'El precio es obligatorio',
+            'precio.numeric' => 'El precio debe ser un número',
+            'stock.required' => 'El stock es obligatorio',
+            'stock.integer' => 'El stock debe ser un número entero',
+        ]);
         Flor::create($datos);
 
         return redirect()->route('flores.index')->with('mensaje', 'Flor creada');
