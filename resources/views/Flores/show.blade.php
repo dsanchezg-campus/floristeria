@@ -9,5 +9,7 @@
     <p>Precio: {{ number_format($flor->precio, 2, ',', '.') }} €</p>
     <p>Disponible: {{ $flor->disponible() ? 'Sí' : 'No' }}</p>
     <p>Stock: {{ $flor->stock }}</p>
+    <p>Ultima actualización: {{ $flor->updated_at }}</p>
+    <p>Creado: {{ $flor->created_at }}</p>
     <a href="{{ route('flores.index') }}">Volver</a>
 @endsection

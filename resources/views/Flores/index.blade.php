@@ -16,7 +16,7 @@
                 <td>{{ $flor->nombre }}</td>
                 <td>{{ $flor->temporada }}</td>
                 <td>{{ number_format($flor->precio, 2, ',', '.') }} €</td>
-                <td>{{ $flor->disponible ? 'Sí' : 'No' }}</td>
+                <td>{{ $flor->disponible() ? 'Sí' : 'No' }}</td>
                 <td>
                     <a href="{{ route('flores.show', $flor) }}">Ver</a>
                     <a href="{{ route('flores.edit', $flor) }}">Editar</a>
