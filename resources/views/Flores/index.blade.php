@@ -23,7 +23,7 @@
                     <form action="{{ route('flores.destroy', $flor) }}" method="POST" style="display:inline">
                         @csrf
                         @method('DELETE')
-                        <button type="submit">Borrar</button>
+                        <button type="submit" onclick="return confirm('¿Seguro que quieres borrar la flor «{{ $flor->nombre }}»? Esta acción no se puede deshacer.')">Borrar</button>
                     </form>
                 </td>
             </tr>

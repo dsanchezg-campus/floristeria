@@ -36,8 +36,10 @@ class FlorController extends Controller
             'temporada.in' => 'La temporada debe ser primavera, verano, otoño o invierno',
             'precio.required' => 'El precio es obligatorio',
             'precio.numeric' => 'El precio debe ser un número',
+            'precio.min' => 'El precio debe ser mayor o igual a 0',
             'stock.required' => 'El stock es obligatorio',
             'stock.integer' => 'El stock debe ser un número entero',
+            'stock.min' => 'El stock debe ser mayor o igual a 0',
         ]);
         Flor::create($datos);
 
@@ -78,9 +80,14 @@ class FlorController extends Controller
      */
     public function destroy(Flor $flor)
     {
-        //
+        $flor->delete();
+
+        return redirect()->route('flores.index')->with('mensaje', 'Flor eliminada');
     }
 
+    /**
+     * Get the validation rules that apply to the request.
+     */
     public function reglas(): array
     {
         return [
