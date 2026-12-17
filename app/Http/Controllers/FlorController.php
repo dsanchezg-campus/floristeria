@@ -66,7 +66,11 @@ class FlorController extends Controller
      */
     public function update(Request $request, Flor $flor)
     {
-        //
+        $datos = $request->validate($this->reglas());
+
+        $flor->update($datos);
+
+        return redirect()->route('flores.index')->with('mensaje', 'Flor actualizada');
     }
 
     /**
