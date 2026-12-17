@@ -29,7 +29,10 @@ class FlorController extends Controller
      */
     public function store(Request $request)
     {
+        $datos = $request->validate($this->reglas());
+        Flor::create($datos);
 
+        return redirect()->route('flores.index')->with('mensaje', 'Flor creada');
     }
 
     /**
@@ -63,5 +66,16 @@ class FlorController extends Controller
     public function destroy(Flor $flor)
     {
         //
+    }
+
+    public function reglas(): array
+    {
+        return [
+            'nombre' => 'required|string|max:255',
+            'color' => 'required|string|max:255',
+            'temporada' => 'required|in:primavera,verano,otoño,invierno',
+            'precio' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+        ];
     }
 }
