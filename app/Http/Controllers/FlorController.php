@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Flor;
+use Illuminate\Http\Request;
+
+class FlorController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+        $flores = Flor::orderBy('nombre')->get();
+        return view('flores.index', compact('flores'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        return view('flores.create');
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Flor $flor)
+    {
+        return view('flores.show', compact('flor'));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(Flor $flor)
+    {
+        return view('flores.edit', compact('flor'));
+    }
+
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, Flor $flor)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Flor $flor)
+    {
+        //
+    }
+}

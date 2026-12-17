@@ -3,15 +3,25 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
 use App\Models\Flor;
+use App\Http\Controllers\FlorController;
 
 Route::get('/', function () {
     return view('welcome');
 });
+/*
+|--------------------------------------------------------------------------
+|   RUTAS MVC
+|--------------------------------------------------------------------------
+*/
+
+Route::resource('flores', FlorController::class);
 
 /*
 |--------------------------------------------------------------------------
 | NIVEL 1: SQL DIRECTO
 |--------------------------------------------------------------------------
+*/
+
 /*
  * Nivel 1: Consultas básicas
  */
