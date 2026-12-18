@@ -6,6 +6,12 @@
     <h1>Flores</h1>
     <a href="{{ route('flores.create') }}">Nueva flor</a>
 
+    <form action="{{ route('flores.index') }}" method="GET">
+        @csrf
+        @include('flores._buscador')
+        <button type="submit">Buscar</button>
+    </form>
+
     <table border="1" cellpadding="6">
         <tr>
             <th>Nombre</th><th>Temporada</th><th>Precio</th><th>Disponible</th><th></th>

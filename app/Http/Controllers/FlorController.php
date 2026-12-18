@@ -4,16 +4,40 @@ namespace App\Http\Controllers;
 
 use App\Models\Flor;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rules\Enum;
+use App\Enums\Temporadas;
 
 class FlorController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $flores = Flor::orderBy('nombre')->get();
-        return view('flores.index', compact('flores'));
+        $flores = Flor::query();
+
+        if ($request->hasAny(['nombre', 'color', 'temporada', 'disponible'])) {
+            $filter = $request->validate([
+                'nombre' => 'nullable|string|max:255',
+                'color' => 'nullable|string|max:255',
+                'temporada' => ['nullable', new Enum(Temporadas::class)],
+                'disponible' => 'nullable|in:disponible,no disponible',
+            ], [
+                'nombre.string' => 'El nombre debe ser una cadena de texto',
+                'color.string' => 'El color debe ser una cadena de texto',
+                'temporada' => 'La temporada debe ser Primavera, Verano, Otoño o Invierno',
+                'disponible.in' => 'El valor de disponible debe ser "disponible" o "no disponible"',
+            ]);
+
+            $flores = $flores->when($filter['nombre'], fn ($query, $nombre) => $query->where('nombre', 'like', "%{$nombre}%"))
+                ->when($filter['color'], fn ($query, $color) => $query->where('color', 'like', "%{$color}%"))
+                ->when($filter['temporada'], fn ($query, $temporada) => $query->where('temporada', $temporada))
+                ->when($filter['disponible'], fn ($query, $disponible) => $disponible === 'disponible' ? $query->where('stock', '>', 0) : $query->where('stock', '=', 0));
+        }
+
+        $flores = $flores->orderBy('nombre')->get();
+        $temporadas = Temporadas::values();
+        return view('flores.index', compact('flores'), compact('temporadas'));
     }
 
     /**
@@ -93,7 +117,7 @@ class FlorController extends Controller
         return [
             'nombre' => 'required|string|max:255',
             'color' => 'required|string|max:255',
-            'temporada' => 'required|in:primavera,verano,otoño,invierno',
+            'temporada' => ['required', new Enum(Temporadas::class)],
             'precio' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
         ];

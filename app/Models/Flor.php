@@ -21,7 +21,6 @@ class Flor extends Model
     protected $fillable = [
         'nombre',
         'color',
-        'temporada',
         'precio',
         'stock',
     ];
@@ -35,7 +34,7 @@ class Flor extends Model
         'id' => 'integer',
         'nombre' => 'string',
         'color' => 'string',
-        'temporada' => 'string',
+        'temporada' => \App\Enums\Temporadas::class,
         'precio' => 'decimal:2',
         'stock' => 'integer',
     ];
