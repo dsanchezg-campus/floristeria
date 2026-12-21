@@ -10,6 +10,11 @@ Práctica de acceso y manipulación de datos en **Laravel 12** utilizando MySQL,
   - [Rutas disponibles](#rutas-disponibles)
   - [Problemas comunes y particularidades](#problemas-comunes-y-particularidades)
   - [Pruebas realizadas](#pruebas-realizadas)
+- [🧩 Retos](#-retos)
+  - [Reto 19: Buscador y filtro](#reto-19-buscador-y-filtro)
+  - [Reto 20: Paginación](#reto-20-paginación)
+  - [Reto 21: Validación con Form Request](#reto-21-validación-con-form-request)
+  - [Reto 22: Subir imagenes](#reto-22-subir-imagenes)
 
 ## 🚀 Instalación y puesta en marcha
 
@@ -160,3 +165,60 @@ Práctica de acceso y manipulación de datos en **Laravel 12** utilizando MySQL,
 | Abrir un `id` que no existe | Error 404 | Devuelve la página de error `404 Not Found` sin lanzar errores de base de datos no capturados |
 | Quitar `@csrf` de un formulario | Error 419 (vuelve a ponerlo) | Devuelve error `419 Page Expired` al enviar el formulario; al restaurar `@csrf`, vuelve a funcionar con normalidad |
 
+## 🧩 Retos
+
+### Reto 19: Buscador y filtro
+
+Creé un formulario reutilizable como plantilla, siguiendo la misma estructura que en las vistas de `create` y `update`, y lo incluí en el `index` para utilizarlo como buscador. Después, investigué cómo construir consultas condicionales con Eloquent.
+
+Durante el desarrollo surgieron dos inconvenientes:
+
+* **Filtro de disponibilidad:** El método condicional `when()` de Eloquent evalúa el valor del primer parámetro como booleano. Al filtrar por `disponible` con valor `false`, la condición no se cumplía y la consulta se omitía, por lo que nunca filtraba los productos sin stock. Se solucionó modificando el formulario para enviar valores no booleanos `disponible` / `no disponible`, asegurando así que la condición del `when()` se evalúe correctamente al filtrar por productos sin stock.
+* **Validación del `Enum` de temporadas:** Implementé un `Enum` para gestionar las temporadas, ajustando las reglas de validación del modelo `Flor` y actualizando las vistas para mostrar las opciones dinámicamente en lugar de escribirlas a mano. Esto provocó un error en la validación del buscador porque las reglas generales exigían un valor válido del `Enum`, mientras que el buscador necesita permitir valores nulos (cuando no se aplica ese filtro). Se resolvió adaptando las reglas de validación para que el campo admita `nullable` en las búsquedas.
+
+**Referencias:**
+* [Laravel conditional (Conditionable trait)](https://amitmerchant.com/conditionally-executing-callbacks-conditionable-trait-laravel-8x/)
+* [How to work with Enums easily in Laravel](https://dev.to/yasserelgammal/how-to-work-with-enums-easily-in-laravel-4l7i)
+
+### Reto 20: Paginación
+
+Para evitar una página con scroll infinito al mostrar todas las flores, los resultados se dividen en páginas limitadas a 5 elementos. Para ello se utiliza el método `paginate(5)` de Eloquent en la consulta, que a diferencia de `get()` (que trae todos los registros de golpe), solo recupera los elementos de la página actual y calcula automáticamente el total de páginas disponibles. Además, se encadena `withQueryString()`, que añade los parámetros actuales de la URL (*query string*) a todos los enlaces de paginación, evitando así perder los filtros aplicados al cambiar de página.
+
+Para mostrar los controles de navegación en la vista Blade se utiliza `{{ $flores->links() }}`, que renderiza las flechas y los números de página. Por defecto, Laravel genera esta vista con clases de Tailwind CSS; al no tenerlo cargado en el proyecto, los iconos y botones aparecían desproporcionados y apilados en columna.
+
+Para solucionarlo con Bootstrap 5:
+1. Se instalaron `bootstrap` y `sass` en el proyecto.
+   ```bash
+   npm install bootstrap sass
+   ```
+2. En `app/Providers/AppServiceProvider.php`, dentro del método `boot()`, se configura `Paginator::useBootstrapFive();` para que Laravel genere el HTML con clases de Bootstrap.
+3. Se configuró `vite.config.js` para compilar `resources/sass/app.scss` (donde se definimos los estilos que personalizan Bootstrap). 
+4. Se añadió la directiva `@vite(['resources/sass/app.scss', 'resources/js/app.js'])` dentro del `<head>` de la plantilla principal (`app.blade.php`).
+
+**Referencias:**
+* [Documentación de paginación de Laravel](https://laravel.com/docs/12.x/pagination)
+* [Guía sobre `withQueryString()` y `appends()`](https://dev.to/muhammadyasiramin/laravel-13-pagination-with-query-string-withquerystring-and-appends-5f2h)
+* Consulta con Gemini sobre la instalación y configuración de Bootstrap 5 y Sass con Vite en Laravel.
+
+### Reto 21: Validación con Form Request
+
+Inicialmente la aplicación utilizaba el método `validate()` directamente en el controlador. Para escenarios más complejos y mantener el código más limpio y desacoplado, se ha separado la lógica de validación creando un **Form Request** personalizado.
+
+Se genera mediante el comando `php artisan make:request FlorStoreRequest`, que crea el archivo `app/Http/Requests/FlorStoreRequest.php`. En esta clase se definen:
+
+* **`authorize()`**: determina si el usuario tiene permiso para realizar la petición. Como esta aplicación de prácticas no gestiona usuarios ni autenticación, devuelve siempre `true`.
+* **`rules()`**: define las reglas de validación que se aplican a los datos recibidos.
+* **`messages()`**: personaliza los mensajes de error que se mostrarán si la validación falla.
+* **Control de flujo y seguridad**: permite gestionar qué ocurre tras la validación, cómo se detiene y redirige en caso de error, y cómo se tratan los campos no declarados. Además, se añade el atributo `#[FailOnUnknownFields]` encima de la clase para proteger la petición frente a campos desconocidos.
+
+En el controlador se eliminan las reglas de validación inline, se importa la nueva clase `FlorStoreRequest`, se sustituye el tipo del parámetro de `Request` a `FlorStoreRequest` y se utiliza el método `$request->validated()` para obtener únicamente los datos ya validados.
+
+**Referencia:**
+* [Documentación de Form Request Validation en Laravel](https://laravel.com/php/docs/13.x/validation#form-request-validation)
+
+### Reto 22: Subir imagenes
+
+Para añadir imagenes a la aplicación, primero creamos una nueva migracion php artisan make:migration add_imagen_to_flores_table --table=flores
+añadimos las reglas y mensajes de validación,.gi
+
+https://laraveldaily.com/post/four-laravel-validation-rules-for-images-and-photos

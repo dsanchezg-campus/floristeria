@@ -32,7 +32,14 @@ class FlorPostRequest extends FormRequest
                 'color' => 'required|string|max:255',
                 'temporada' => ['required', new Enum(Temporadas::class)],
                 'precio' => 'required|numeric|min:0',
-                'stock' => 'required|integer|min:0'
+                'stock' => 'required|integer|min:0',
+                'imagen' => [
+                    'required',
+                    'image',
+                    'mimes:jpg,png,jpeg,gif',
+                    'max:2048', // 2 MB
+                    'dimensions:min_width=100,min_height=100,max_width=1000,max_height=1000',
+                ],
             ];
 
         } elseif ($this->isMethod('get')) {
@@ -60,6 +67,11 @@ class FlorPostRequest extends FormRequest
                 'stock.required' => 'El stock es obligatorio',
                 'stock.integer' => 'El stock debe ser un número entero',
                 'stock.min' => 'El stock debe ser mayor o igual a 0',
+                'imagen.required' => 'La imagen es obligatoria',
+                'imagen.image' => 'El archivo debe ser una imagen',
+                'imagen.mimes' => 'La imagen debe ser un archivo de tipo: jpg, png, jpeg, gif',
+                'imagen.max' => 'La imagen no debe ser mayor a 2 MB',
+                'imagen.dimensions' => 'La imagen debe tener dimensiones mínimas de 100x100 píxeles y máximas de 1000x1000 píxeles',
             ];
         } else {
             return [

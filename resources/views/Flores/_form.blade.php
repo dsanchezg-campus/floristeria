@@ -35,3 +35,8 @@
         <input type="number" name="stock" value="{{ old('stock', $flor->stock ?? '') }}">
     </label>
 </p>
+<p>
+    <label for="imagen" class="form-label">Foto de la flor</label>
+    <input type="file" name="imagen" id="imagen" accept="image/*">
+</p>
+
