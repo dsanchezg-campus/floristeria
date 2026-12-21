@@ -45,7 +45,8 @@ class FlorController extends Controller
      */
     public function create()
     {
-        return view('flores.create');
+        $temporadas = Temporadas::values();
+        return view('flores.create', compact('temporadas'));
     }
 
     /**

@@ -21,6 +21,7 @@ class Flor extends Model
     protected $fillable = [
         'nombre',
         'color',
+        'temporada',
         'precio',
         'stock',
     ];
