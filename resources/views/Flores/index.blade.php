@@ -37,4 +37,7 @@
             <tr><td colspan="5">No hay flores.</td></tr>
         @endforelse
     </table>
+
+    {{ $flores->links() }}
+
 @endsection

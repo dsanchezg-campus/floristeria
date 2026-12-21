@@ -29,13 +29,13 @@ class FlorController extends Controller
                 'disponible.in' => 'El valor de disponible debe ser "disponible" o "no disponible"',
             ]);
 
-            $flores = $flores->when($filter['nombre'], fn ($query, $nombre) => $query->where('nombre', 'like', "%{$nombre}%"))
-                ->when($filter['color'], fn ($query, $color) => $query->where('color', 'like', "%{$color}%"))
-                ->when($filter['temporada'], fn ($query, $temporada) => $query->where('temporada', $temporada))
-                ->when($filter['disponible'], fn ($query, $disponible) => $disponible === 'disponible' ? $query->where('stock', '>', 0) : $query->where('stock', '=', 0));
+            $flores = $flores->when($filter['nombre'] ?? null, fn ($query, $nombre) => $query->where('nombre', 'like', "%{$nombre}%"))
+                ->when($filter['color'] ?? null, fn ($query, $color) => $query->where('color', 'like', "%{$color}%"))
+                ->when($filter['temporada'] ?? null, fn ($query, $temporada) => $query->where('temporada', $temporada))
+                ->when($filter['disponible'] ?? null, fn ($query, $disponible) => $disponible === 'disponible' ? $query->where('stock', '>', 0) : $query->where('stock', '=', 0));
         }
 
-        $flores = $flores->orderBy('nombre')->get();
+        $flores = $flores->orderBy('nombre')->paginate(5)->withQueryString();
         $temporadas = Temporadas::values();
         return view('flores.index', compact('flores'), compact('temporadas'));
     }

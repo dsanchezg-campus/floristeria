@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <title>@yield('titulo', 'Floristería')</title>
+    @vite(['resources/sass/app.scss', 'resources/js/app.js'])
 </head>
 <body>
     <nav><a href="{{ route('flores.index') }}">Flores</a></nav>

@@ -1,0 +1,7 @@
+// 1. Cambia las variables de Bootstrap antes del @import
+$primary: #2e7d32;
+$secondary: #6c757d;
+$border-radius: 0.5rem;
+
+// 2. Importa Bootstrap completo
+@import "bootstrap/scss/bootstrap";

@@ -19,10 +19,9 @@
 <p>
     <label>Temporada<br>
         <select name="temporada">
-            <option value="primavera" {{ old('temporada', $flor->temporada ?? '') == 'primavera' ? 'selected' : '' }}>Primavera</option>
-            <option value="verano" {{ old('temporada', $flor->temporada ?? '') == 'verano' ? 'selected' : '' }}>Verano</option>
-            <option value="otoño" {{ old('temporada', $flor->temporada ?? '') == 'otoño' ? 'selected' : '' }}>Otoño</option>
-            <option value="invierno" {{ old('temporada', $flor->temporada ?? '') == 'invierno' ? 'selected' : '' }}>Invierno</option>
+            @foreach ($temporadas as $temporada)
+                <option value="{{ $temporada }}">{{ $temporada }}</option>
+            @endforeach
         </select>
     </label>
 </p>
