@@ -14,7 +14,7 @@ Práctica de acceso y manipulación de datos en **Laravel 12** utilizando MySQL,
   - [Reto 19: Buscador y filtro](#reto-19-buscador-y-filtro)
   - [Reto 20: Paginación](#reto-20-paginación)
   - [Reto 21: Validación con Form Request](#reto-21-validación-con-form-request)
-  - [Reto 22: Subir imagenes](#reto-22-subir-imagenes)
+  - [Reto 22: Subir imágenes](#reto-22-subir-imágenes)
 
 ## 🚀 Instalación y puesta en marcha
 
@@ -25,8 +25,10 @@ Práctica de acceso y manipulación de datos en **Laravel 12** utilizando MySQL,
    cd C:/laragon/www # ruta alternativa si usas XAMPP  C:/xampp/htdocs
    git clone https://github.com/dsanchezg-campus/floristeria.git
    cd floristeria
-   composer install
+   composer install   
    ```
+   si no tienes composer, instalalo desde https://getcomposer.org/download/
+
 2. Configurar .env con credenciales de tu base de datos (conexión MySQL) y servidor:
    ```bash
    cp .env.example .env
@@ -37,17 +39,21 @@ Práctica de acceso y manipulación de datos en **Laravel 12** utilizando MySQL,
     DB_CONNECTION=mysql       # Indica tu base de datos (MySQL, PostgreSQL...)
     DB_HOST=127.0.0.1         # Dirección de localhost
     DB_PORT=3306              # Puerto de la base de datos (ejemplo de MySQL)
-    DB_DATABASE=floristeria   # Nombre de la base de datos
+    DB_DATABASE=floristeria   # Nombre de la base de datos (pon el que quieras)
     DB_USERNAME=root          # Usuario de acceso de la base de datos (root por defecto) 
     DB_PASSWORD=              # Contraseña de la base de datos (no la compartas)
     ```
-3. Ejecuta los comandos para las migraciones, responde 'yes' si te pide crear nueva BD. Asegurate de tener iniciada tu base de datos
+3. Ejecuta los comandos para las migraciones, responde 'yes' si te pide crear nueva BD. Asegurate de tener iniciada tu base de datos.
    ```bash
    php artisan migrate --seed
    ```
+    No tiene imagenes por defecto, puedes añadirlas una vez iniciada la aplicación, primero ejecuta el comando:
+    ```bash
+    php artisan storage:link
+    ```
 4. Accede a la dirección desde un navegador según tu servidor (Laragon, XAMPP, etc.)
    - Laragon: `http://floristeria.test/flores`
-   - XAMPP: `http://localhost/floristeria/flores`
+   - XAMPP: `http://localhost/floristeria/public/flores` 
    - Si no tienes servidor ejecuta el siguiente comando y accede desde la url:
     ```bash
     php artisan serve     # http://127.0.0.1:8000
@@ -118,7 +124,7 @@ Práctica de acceso y manipulación de datos en **Laravel 12** utilizando MySQL,
 
 
 ### Problemas comunes y particularidades
-
+---
 * **Fechas erróneas**
   * Los timestamps pueden generar desfases o inconsistencias por diferencias de zona horaria y localización entre el servidor, la base de datos y el usuario. Para evitarlo, este proyecto centraliza la configuración horaria mediante `APP_TIMESTAMP` en el archivo .env.
   
@@ -168,7 +174,7 @@ Práctica de acceso y manipulación de datos en **Laravel 12** utilizando MySQL,
 ## 🧩 Retos
 
 ### Reto 19: Buscador y filtro
-
+---
 Creé un formulario reutilizable como plantilla, siguiendo la misma estructura que en las vistas de `create` y `update`, y lo incluí en el `index` para utilizarlo como buscador. Después, investigué cómo construir consultas condicionales con Eloquent.
 
 Durante el desarrollo surgieron dos inconvenientes:
@@ -181,26 +187,21 @@ Durante el desarrollo surgieron dos inconvenientes:
 * [How to work with Enums easily in Laravel](https://dev.to/yasserelgammal/how-to-work-with-enums-easily-in-laravel-4l7i)
 
 ### Reto 20: Paginación
-
+---
 Para evitar una página con scroll infinito al mostrar todas las flores, los resultados se dividen en páginas limitadas a 5 elementos. Para ello se utiliza el método `paginate(5)` de Eloquent en la consulta, que a diferencia de `get()` (que trae todos los registros de golpe), solo recupera los elementos de la página actual y calcula automáticamente el total de páginas disponibles. Además, se encadena `withQueryString()`, que añade los parámetros actuales de la URL (*query string*) a todos los enlaces de paginación, evitando así perder los filtros aplicados al cambiar de página.
 
 Para mostrar los controles de navegación en la vista Blade se utiliza `{{ $flores->links() }}`, que renderiza las flechas y los números de página. Por defecto, Laravel genera esta vista con clases de Tailwind CSS; al no tenerlo cargado en el proyecto, los iconos y botones aparecían desproporcionados y apilados en columna.
 
 Para solucionarlo con Bootstrap 5:
-1. Se instalaron `bootstrap` y `sass` en el proyecto.
-   ```bash
-   npm install bootstrap sass
-   ```
-2. En `app/Providers/AppServiceProvider.php`, dentro del método `boot()`, se configura `Paginator::useBootstrapFive();` para que Laravel genere el HTML con clases de Bootstrap.
-3. Se configuró `vite.config.js` para compilar `resources/sass/app.scss` (donde se definimos los estilos que personalizan Bootstrap). 
-4. Se añadió la directiva `@vite(['resources/sass/app.scss', 'resources/js/app.js'])` dentro del `<head>` de la plantilla principal (`app.blade.php`).
+1. En `app/Providers/AppServiceProvider.php`, dentro del método `boot()`, se configura `Paginator::useBootstrapFive();` para que Laravel genere el HTML con clases de Bootstrap.
+2. Se añade en `resources\views\layouts\app.blade.php`, dentro de `<head>` el `<link>` con el enlace CDN para bootstrap.
 
 **Referencias:**
 * [Documentación de paginación de Laravel](https://laravel.com/docs/12.x/pagination)
 * [Guía sobre `withQueryString()` y `appends()`](https://dev.to/muhammadyasiramin/laravel-13-pagination-with-query-string-withquerystring-and-appends-5f2h)
-* Consulta con Gemini sobre la instalación y configuración de Bootstrap 5 y Sass con Vite en Laravel.
 
 ### Reto 21: Validación con Form Request
+---
 
 Inicialmente la aplicación utilizaba el método `validate()` directamente en el controlador. Para escenarios más complejos y mantener el código más limpio y desacoplado, se ha separado la lógica de validación creando un **Form Request** personalizado.
 
@@ -216,9 +217,28 @@ En el controlador se eliminan las reglas de validación inline, se importa la nu
 **Referencia:**
 * [Documentación de Form Request Validation en Laravel](https://laravel.com/php/docs/13.x/validation#form-request-validation)
 
-### Reto 22: Subir imagenes
+### Reto 22: Subir imágenes
+---
+Para permitir la subida de imágenes en la aplicación, primero se crea una nueva migración mediante el comando `php artisan make:migration add_imagen_to_flores_table --table=flores` (sin modificar la migración original para no romper la sincronización con la base de datos) y se añade el campo `imagen` a las propiedades `$fillable` y `$casts` del modelo `Flor`.
 
-Para añadir imagenes a la aplicación, primero creamos una nueva migracion php artisan make:migration add_imagen_to_flores_table --table=flores
-añadimos las reglas y mensajes de validación,.gi
+En `FlorPostRequest` se añaden las reglas de validación (tipo de imagen y tamaño máximo de 2 MB) junto con sus mensajes personalizados para los métodos de escritura (`POST`, `PUT` y `PATCH`).
 
-https://laraveldaily.com/post/four-laravel-validation-rules-for-images-and-photos
+Para gestionar los archivos en `FlorController`, se utiliza la clase `Storage` de Laravel. Primero se ejecuta el siguiente comando para crear un enlace simbólico entre `public/storage` y `storage/app/public`:
+
+```bash
+php artisan storage:link
+```
+
+Con la fachada `Storage` se emplean los siguientes métodos:
+* **`disk('public')`**: indica el disco público donde Laravel almacena por defecto los archivos subidos y accesibles desde la web.
+* **`store()`**: guarda la imagen en el directorio indicado asignándole automáticamente un nombre único.
+* **`exists()`**: comprueba si un archivo existe antes de operar con él.
+* **`delete()`**: elimina la imagen antigua al editar o al borrar el registro, evitando dejar archivos huérfanos.
+
+Para mostrar la imagen en las vistas Blade, se comprueba previamente que el registro tenga una imagen asignada y se utiliza el helper `asset('storage/' . $img)`, que genera la URL pública completa hacia el archivo ubicado en `public/storage/`.
+
+Para subir una imagen mediante un `<form>`, se utiliza el atributo `enctype="multipart/form-data"` para subir archivos mediante un `<input type="file">`, que limitamos a solo imagenes con el atributo `accept="image/*"`.
+
+**Referencias:**
+* [Cuatro reglas de validación de imágenes en Laravel (Laravel Daily)](https://laraveldaily.com/post/four-laravel-validation-rules-for-images-and-photos)
+* [Documentación de Filesystem en Laravel](https://laravel.com/php/docs/12.x/filesystem)
