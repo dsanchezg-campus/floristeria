@@ -14,7 +14,7 @@
 
     <table border="1" cellpadding="6">
         <tr>
-            <th>Nombre</th><th>Temporada</th><th>Precio</th><th>Disponible</th><th></th>
+            <th>Nombre</th><th>Temporada</th><th>Precio</th><th>Disponible</th><th>Imagen</th><th></th>
         </tr>
 
         @forelse ($flores as $flor)
@@ -23,6 +23,12 @@
                 <td>{{ $flor->temporada }}</td>
                 <td>{{ number_format($flor->precio, 2, ',', '.') }} €</td>
                 <td>{{ $flor->disponible() ? 'Sí' : 'No' }}</td>
+                <td>
+                    @if ($flor->imagen)
+                        <img src="{{ asset('storage/' . $flor->imagen) }}" alt="{{ $flor->nombre }}" width="100">
+                    @else
+                        Sin imagen
+                    @endif
                 <td>
                     <a href="{{ route('flores.show', $flor) }}">Ver</a>
                     <a href="{{ route('flores.edit', $flor) }}">Editar</a>

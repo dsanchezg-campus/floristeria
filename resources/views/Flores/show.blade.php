@@ -11,5 +11,10 @@
     <p>Stock: {{ $flor->stock }}</p>
     <p>Ultima actualización: {{ $flor->updated_at }}</p>
     <p>Creado: {{ $flor->created_at }}</p>
-    <a href="{{ route('flores.index') }}">Volver</a>
+    @if ($flor->imagen)
+        <img src="{{ asset('storage/' . $flor->imagen) }}" alt="{{ $flor->nombre }}" width="100">
+    @else
+        Sin imagen
+    @endif
+    <br><a href="{{ route('flores.index') }}">Volver</a>
 @endsection

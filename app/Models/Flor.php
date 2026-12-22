@@ -24,6 +24,7 @@ class Flor extends Model
         'temporada',
         'precio',
         'stock',
+        'imagen'
     ];
 
     /**
@@ -38,6 +39,7 @@ class Flor extends Model
         'temporada' => \App\Enums\Temporadas::class,
         'precio' => 'decimal:2',
         'stock' => 'integer',
+        'imagen' => 'string'
     ];
 
     /**

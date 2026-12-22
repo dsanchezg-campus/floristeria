@@ -8,6 +8,11 @@
         @csrf
         @method('PUT')
         @include('flores._form')
-        <button type="submit">Actualizar</button>
+        @if ($flor->imagen)
+            <img src="{{ asset('storage/' . $flor->imagen) }}" alt="{{ $flor->nombre }}" width="100">
+        @else
+            Sin imagen
+        @endif
+        <br><button type="submit">Actualizar</button>
     </form>
 @endsection

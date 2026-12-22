@@ -39,4 +39,10 @@
     <label for="imagen" class="form-label">Foto de la flor</label>
     <input type="file" name="imagen" id="imagen" accept="image/*">
 </p>
+<p>
+    <label>
+        <input type="checkbox" name="eliminar" value="1" {{ old('eliminar', $flor->eliminar ?? false) ? 'checked' : '' }}>
+        Eliminar imagen
+    </label>
+</p>
 

@@ -6,6 +6,7 @@ use App\Models\Flor;
 use Illuminate\Http\Request;
 use App\Enums\Temporadas;
 use App\Http\Requests\FlorPostRequest;
+use Illuminate\Support\Facades\Storage;
 
 class FlorController extends Controller
 {
@@ -46,6 +47,8 @@ class FlorController extends Controller
     public function store(FlorPostRequest $request)
     {
         $datos = $request->validated();
+        $datos['imagen'] = $request->file('imagen')->store('flores', 'public');
+
         Flor::create($datos);
 
         return redirect()->route('flores.index')->with('mensaje', 'Flor creada');
@@ -76,6 +79,18 @@ class FlorController extends Controller
     {
         $datos = $request->validated();
 
+        if ($request->hasFile('imagen') || ($request->has('eliminar') && $request->input('eliminar') == '1')) {
+            if ($flor->imagen && Storage::disk('public')->exists($flor->imagen)) {
+                Storage::disk('public')->delete($flor->imagen);
+            }
+
+            if ($request->hasFile('imagen')) {
+            $datos['imagen'] = $request->file('imagen')->store('flores', 'public');
+            } else {
+                $datos['imagen'] = null;
+            }
+        }
+
         $flor->update($datos);
 
         return redirect()->route('flores.index')->with('mensaje', 'Flor actualizada');
@@ -86,6 +101,9 @@ class FlorController extends Controller
      */
     public function destroy(Flor $flor)
     {
+        if ($flor->imagen && Storage::disk('public')->exists($flor->imagen)) {
+                Storage::disk('public')->delete($flor->imagen);
+        }
         $flor->delete();
 
         return redirect()->route('flores.index')->with('mensaje', 'Flor eliminada');
